@@ -1,5 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const adminController = require('../controllers/adminController');
 
+
+//.......super admin routes .........
+router.post('/admin-register', adminController.register)
 
 module.exports = router;
