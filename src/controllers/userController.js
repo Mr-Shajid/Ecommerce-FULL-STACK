@@ -168,7 +168,7 @@ exports.userUpdate = async(req,res)=> {
         const user = await userModel.findOne({email, _id});
         if(!user)
         {
-            return res.status(200).json({success: false, message: "invalid mail"});
+            return res.status(404).json({success: false, message: "invalid mail"});
         }
 
         if(password){
@@ -180,7 +180,7 @@ exports.userUpdate = async(req,res)=> {
 
         if(!isMatch) {
             return res.status(200).json({
-                success: true,
+                success: false,
                 message: "invalid email or password"
             })
         }
