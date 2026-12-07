@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 
 const DataSchema = new mongoose.Schema({
     brand_name: { type: String, unique: true, required: true },

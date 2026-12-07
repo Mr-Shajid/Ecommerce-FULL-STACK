@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
+const bcrypt = require('bcrypt');
 
 const DataSchema = new mongoose.Schema({
     email: {
@@ -13,7 +13,7 @@ const DataSchema = new mongoose.Schema({
         type: String,
         required: true,
     },
-    cus_name: { type: String, required: true },
+    cus_name: { type: String, },
     cus_add: { type: String },
     cus_city: { type: String },
     cus_country: { type: String },
@@ -38,11 +38,10 @@ const DataSchema = new mongoose.Schema({
 
 // hash the password before saving the user document
 
-DataSchema.pre('save', async function(next) {
-    if(!this.isModified('password')) return next();
+DataSchema.pre('save', async function() {
+    if(!this.isModified('password')) return ;
 
     this.password = await bcrypt.hash(this.password, 10);
-    next();
 });
 
 
