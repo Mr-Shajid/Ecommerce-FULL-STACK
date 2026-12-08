@@ -135,4 +135,101 @@ exports.allProduct = async(req,res) => {
             message: "Something went wrong",
     });
     }
+};
+
+//get single product
+exports.singleProduct = async(req,res) => {
+    try {
+        const id = new ObjectId(req.params.id) ;
+
+        let matchStage = {
+            $match: {_id : id},
+        };
+
+        let joinWithCategory = {
+            $lookup: {
+                from: "categories",
+                localField: "category_id",
+                foreignField: "_id",
+                as: "category",
+            },
+        };
+
+        let joinWithBrand = {
+            $lookup: {
+                from: "brands",
+                localField: "brand_id",
+                foreignField: "_id",
+                as: "brand",
+            }
+        };
+
+        let data = await productModel.aggregate([matchStage, joinWithCategory, joinWithBrand]);
+        res. status(200).json({
+            success: true,
+            message: "Product fetched successfully",
+            data,
+        })
+
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "Something went wrong",
+    });
+    }
+};
+
+exports.updateProduct = async(req,res) => {
+    try {
+        const {id} = req.params;
+
+        const {
+            title, images, short_description, price, is_discunt, discount_price, remark,
+                stock, color, size, description, category_id, brand_id,
+        } = req.body;
+
+        if(discount_price > price) {
+            return res.status(422).json({
+                success: false,
+                message: "The discount price must be less than the original price",
+            })
+        }
+
+        let data = await productModel.findByIdAndUpdate( id, {title, images, short_description, 
+            price, is_discunt, discount_price, remark,
+            stock, color, size, description, category_id, brand_id,},{new: true});
+
+        res.status(200).json({
+            success: true,
+            message: "update sucessfully",
+            data,
+        })
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "Something went wrong",
+    });
+    }
+};
+
+//delete product
+exports.deleteProduct = async(req,res) => {
+    try {
+        let {id} = req.params;
+        await productModel.findByIdAndDelete(id);
+        res.status(200).json({
+            success: true,
+            message: "product deleted successfully",
+        })
+
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "Something went wrong",
+    });
+    }
 }

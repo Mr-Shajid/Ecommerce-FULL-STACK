@@ -28,5 +28,7 @@ router.put('/user-update',authVerificationUser, userController.userUpdate);
 //...........product routes...........//
 router.post('/create-product',authVerificationAdmin, productController.createProduct);
 router.get('/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no',productController.allProduct);
-
+router.get('/single-product/:id',productController.singleProduct);
+router.put('/update-product/:id',productController.updateProduct);
+router.delete('/delete-product/:id',productController.deleteProduct);
 module.exports = router;
