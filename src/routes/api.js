@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const adminController = require('../controllers/adminController');
 const userController = require('../controllers/userController');
+const productController = require('../controllers/productController');
 const authVerificationAdmin = require('../middlewares/authVerificationAdmin');
 const authVerificationUser = require('../middlewares/authVerificationUser');
 
@@ -22,5 +23,10 @@ router.get('/user',authVerificationUser, userController.user);
 router.get('/user-verify',authVerificationUser, userController.userVerify);
 router.get('/user-logout',authVerificationUser, userController.userLogout);
 router.put('/user-update',authVerificationUser, userController.userUpdate);
+
+
+//...........product routes...........//
+router.post('/create-product',authVerificationAdmin, productController.createProduct);
+router.get('/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:page_no',productController.allProduct);
 
 module.exports = router;
