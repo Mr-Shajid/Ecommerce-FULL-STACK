@@ -3,6 +3,7 @@ const router = express.Router();
 const adminController = require('../controllers/adminController');
 const userController = require('../controllers/userController');
 const productController = require('../controllers/productController');
+const categoryController = require('../controllers/categoryController');
 const authVerificationAdmin = require('../middlewares/authVerificationAdmin');
 const authVerificationUser = require('../middlewares/authVerificationUser');
 
@@ -31,4 +32,17 @@ router.get('/all-products/:category_id/:brand_id/:remark/:keyword/:per_page/:pag
 router.get('/single-product/:id',productController.singleProduct);
 router.put('/update-product/:id',productController.updateProduct);
 router.delete('/delete-product/:id',productController.deleteProduct);
+
+
+//.............category routes.............//
+router.post('/create-category',authVerificationAdmin, categoryController.createCategory);
+router.get('/all-category/:per_page/:page_no',categoryController.allCategory);
+router.get('/single-category/:id',categoryController.singleCategory);
+router.put('/update-category/:id',categoryController.updateCategory);
+router.delete('/delete-category/:id',categoryController.deleteCategory);
+
+
+
+
+
 module.exports = router;
