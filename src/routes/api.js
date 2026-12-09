@@ -46,6 +46,9 @@ router.delete('/delete-category/:id',categoryController.deleteCategory);
 //.............brand routes................//
 router.post('/create-brand',authVerificationAdmin, brandController.createBrand);
 router.get('/all-brand/:per_page/:page_no',brandController.allBrand);
+router.get('/single-brand/:id',brandController.singleBrand);
+router.put('/update-brand/:id',brandController.updateBrand);
+router.delete('/delete-brand/:id',brandController.deleteBrand);
 
 
 module.exports = router;
