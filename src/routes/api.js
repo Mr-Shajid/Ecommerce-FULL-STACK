@@ -4,6 +4,7 @@ const adminController = require('../controllers/adminController');
 const userController = require('../controllers/userController');
 const productController = require('../controllers/productController');
 const categoryController = require('../controllers/categoryController');
+const brandController = require('../controllers/brandController');
 const authVerificationAdmin = require('../middlewares/authVerificationAdmin');
 const authVerificationUser = require('../middlewares/authVerificationUser');
 
@@ -42,7 +43,9 @@ router.put('/update-category/:id',categoryController.updateCategory);
 router.delete('/delete-category/:id',categoryController.deleteCategory);
 
 
-
+//.............brand routes................//
+router.post('/create-brand',authVerificationAdmin, brandController.createBrand);
+router.get('/all-brand/:per_page/:page_no',brandController.allBrand);
 
 
 module.exports = router;
