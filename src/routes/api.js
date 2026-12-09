@@ -5,6 +5,7 @@ const userController = require('../controllers/userController');
 const productController = require('../controllers/productController');
 const categoryController = require('../controllers/categoryController');
 const brandController = require('../controllers/brandController');
+const reviewController = require('../controllers/reviewController')
 const authVerificationAdmin = require('../middlewares/authVerificationAdmin');
 const authVerificationUser = require('../middlewares/authVerificationUser');
 
@@ -52,6 +53,7 @@ router.delete('/delete-brand/:id',authVerificationAdmin, brandController.deleteB
 
 
 //.............review routes................//
-
+router.post('/create-review',authVerificationUser, reviewController.createReview);
+router.get('/all-review/:per_page/:page_no',reviewController.allReview);
 
 module.exports = router;
