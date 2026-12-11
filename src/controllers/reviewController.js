@@ -1,5 +1,7 @@
+const mongoose = require('mongoose');
 const reviewModel = require("../models/reviewModel");
 
+const ObjectId = mongoose.Types.ObjectId ;
 
 
 
@@ -100,6 +102,56 @@ exports.allReview = async(req,res) => {
             data
         })
 
+    } catch (error) {
+        res.status(500).json({
+            success: true,
+            eroor: error.toString(),
+            message: "Something went wrong."
+        })
+    }
+};
+
+// get review by a single product
+exports.allReviewByProduct = async (req,res) => {
+    try {
+        const { product_id } = req.params ;
+
+        let matchingStage = {
+            $match : {
+                product_id : new ObjectId(product_id),
+            }
+        };
+
+        let joinWithUser = {
+            $lookup: {
+                from : "users",
+                localField : "user_id",
+                foreignField : "_id",
+                as : "user"
+            },
+        };
+        
+        let unwindUserStage = { $unwind : "$user"};
+        let project = {
+            $project : {
+                createdAt: 1,
+                updatedAt: 1,
+                des : 1,
+                rating: 1,
+                "user.cus_name" : 1,
+                 "user.email" :1,
+            }
+        };
+
+        let data = await reviewModel.aggregate([
+            matchingStage, joinWithUser , unwindUserStage, project,
+        ]); 
+
+        res.status(200).json({
+            success: true,
+            message: "all review by product fetched successfully",
+            data,
+        })
     } catch (error) {
         res.status(500).json({
             success: true,

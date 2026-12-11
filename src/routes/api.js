@@ -54,6 +54,7 @@ router.delete('/delete-brand/:id',authVerificationAdmin, brandController.deleteB
 
 //.............review routes................//
 router.post('/create-review',authVerificationUser, reviewController.createReview);
-router.get('/all-review/:per_page/:page_no',reviewController.allReview);
+router.get('/all-review/:per_page/:page_no',authVerificationUser, reviewController.allReview);
+router.get('/all-review-by-product/:product_id',authVerificationUser, reviewController.allReviewByProduct);
 
 module.exports = router;
