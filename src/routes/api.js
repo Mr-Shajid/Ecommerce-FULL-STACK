@@ -61,7 +61,7 @@ router.get('/all-review-by-product/:product_id', reviewController.allReviewByPro
 
 //.............cart routes...................//
 router.post('/create-cart',authVerificationUser, cartController.createCart);
-
+router.get('/read-cart',authVerificationUser, cartController.readCart);
 
 
 

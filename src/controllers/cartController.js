@@ -1,7 +1,7 @@
+const mongoose = require('mongoose');
 const cartModel = require("../models/cartModel");
 const productModel = require("../models/productModel");
-
-
+const ObjectId = mongoose.Types.ObjectId ;
 
 
 // create cart
@@ -90,6 +90,92 @@ exports.createCart = async (req,res) => {
             success: false,
             error: error.toString(),
             message: "Something went wrong",
+    });
+    }
+};
+
+
+//cart read
+exports.readCart = async(req,res) => {
+    try {
+        let user_id = new ObjectId(req.headers._id) ;
+
+        let matchStage = { $match: {user_id} };
+
+        let joinWithProduct = {
+            $lookup: 
+            {from: "products",
+            localField: "product_id",
+            foreignField: "_id",
+            as : "product",}
+        }
+        
+        let unwindProductStage = { $unwind: "$product" };
+
+        let joinWithBrand = {
+            $lookup:
+            {from: "brands",
+            localField: "product.brand_id",
+            foreignField: "_id",
+            as : "brand",}
+        }
+        let joinWithCategory = {
+            $lookup:
+            {from: "categories",
+            localField: "product.category_id",
+            foreignField: "_id",
+            as : "category",}
+        }
+        let unwindBrandStage = { $unwind: "$brand" };
+        let unwindCategoryStage = { $unwind: "$category" };
+        
+        let projectStage = {
+            $project: {
+                _id : 1,
+                user_id : 0,
+                "product._id": 0,
+                "product.category_id": 0,
+                "product.brand_id": 0,
+                "product.createdAt": 0,
+                "product.updatedAt": 0,
+                "product.description": 0,
+                "brand._id" : 0,
+                "brand.createdAt": 0,
+                "brand.updatedAt": 0,
+                "category._id" : 0,
+                "category.createdAt": 0,
+                "category.updatedAt": 0,
+
+                category_id : 0,
+                brand_id : 0,
+                createdAt: 0,
+                updatedAt: 0,
+
+            }
+        }
+
+        let data = await cartModel.aggregate([
+            matchStage, 
+            joinWithProduct,
+            unwindProductStage, 
+            joinWithBrand, 
+            unwindBrandStage,
+            joinWithCategory, 
+            unwindCategoryStage,
+            projectStage
+        ]);
+
+        res.status(200).json({
+            success: true,
+            message: "cart fetched successfully",
+            data,
+        })
+
+    } catch (error) {
+        res.status(500).json({
+        success: false,
+        error: error.toString(),
+        message: "Something went wrong",
     });
     }
 };
