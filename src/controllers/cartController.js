@@ -179,3 +179,76 @@ exports.readCart = async(req,res) => {
     });
     }
 };
+
+
+//update cart
+exports.updateCart = async (req,res) => {
+    try {
+        const { product_id, qty, inc } = req.body;
+
+        let user_id = req.headers._id;
+        let cart_id = new ObjectId(req.params.cart_id);
+        let initQTY = 1;
+
+        if(inc){
+            //find the stock products
+            let product = await productModel.findById(product_id);
+            const carts = await cartModel.find({ product_id }).select("qty");
+            const totalQty = carts.reduce((sum,item) => sum + item.qty, 0);
+
+            if(product?.stock > totalQty + initQTY) {
+                const data = await cartModel.updateOne(
+                    { _id: cart_id, user_id: user_id },
+                    { $set: { user_id, product_id, qty }}
+                );
+                return res.status(200).json({
+                    success: true,
+                    message: "cart update successfully, inc+",
+                    data,
+                });
+            } else {
+                return res.status(409).json({
+                    success: true,
+                    message: "added all the products in the stock",
+                });
+            }
+        } else {
+            const data = await cartModel.updateOne(
+                    { _id: cart_id, user_id: user_id },
+                    { $set: { user_id, product_id, qty }}
+                );
+            return res.status(200).json({
+                    success: true,
+                    message: "cart update successfully, inc-",
+                    data,
+                });
+        }
+    
+
+    } catch (error) {
+        res.status(500).json({
+            success:false,
+            error: error.toString(),
+            message: "something went wrong"
+        });
+    }
+};
+
+//delete cart
+exports.deleteCart = async (req,res) => {
+    try {
+        let cart_id = new ObjectId(req.params.cart_id);
+
+        let data = await cartModel.findByIdAndDelete(cart_id);
+        res.status(200).json({
+            success: true,
+            message: "cart deleted successfully",
+        })
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "Something went wrong",
+    });
+    }
+};
