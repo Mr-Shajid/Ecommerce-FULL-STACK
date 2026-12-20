@@ -7,6 +7,7 @@ const categoryController = require('../controllers/categoryController');
 const brandController = require('../controllers/brandController');
 const reviewController = require('../controllers/reviewController')
 const cartController = require('../controllers/cartController')
+const invoiceController = require('../controllers/invoiceController');
 const authVerificationAdmin = require('../middlewares/authVerificationAdmin');
 const authVerificationUser = require('../middlewares/authVerificationUser');
 
@@ -64,5 +65,11 @@ router.post('/create-cart',authVerificationUser, cartController.createCart);
 router.get('/read-cart',authVerificationUser, cartController.readCart);
 router.put('/update-cart/:cart_id',authVerificationUser, cartController.updateCart);
 router.delete('/delete-cart/:cart_id',authVerificationUser, cartController.deleteCart);
+
+
+//...........invoice routes for users...........//
+router.post('/create-invoice',authVerificationUser, invoiceController.createInvoice);
+
+
 
 module.exports = router;
