@@ -212,4 +212,85 @@ exports.createInvoice = async(req,res) => {
             message: "something went wrong"
         })
     }
-}
+};
+
+//read all invoice of a single user
+exports.readAllInvoiceSingleUser = async(req,res) => {
+    try {
+        let user_id = new ObjectId(req.headers._id);
+        let page_no = Number(req.params.page_no);
+        let per_page = Number(req.params.per_page);
+
+        let skipRow = (page_no - 1) * per_page;
+        let matchStage = {
+            $match : {
+                user_id : user_id,
+            },
+        };
+
+        let sortStage = { createdAt: -1 };
+
+        let facetStage = {
+            $facet: {
+                totalCount: [ { $count: "count"}],
+                data: [{$sort: sortStage}, {$skip: skipRow}, {$limit: per_page}]
+            },
+        };
+
+        let products = await invoiceModel.aggregate([matchStage,facetStage]);
+
+        res.status(200).json({
+            success: true,
+            message: "invoice fetched successfully",
+            data: products[0],
+        })
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        })
+    }
+};
+
+// read single invoice of a single user
+exports.readSingleInvoiceSingleUser = async(req,res) => {
+    try {
+        let invoice_id = new ObjectId(req.params.invoice_id);
+
+        let matchStage = {
+            $match : {
+                _id : invoice_id,
+            },
+        };
+
+
+        let jointStageWithInvoiceProduct = {
+            $lookup : {
+                from: "invoicesproducts",
+                localField: "_id",
+                foreignField: "invoice_id",
+                as: "invoiceProducts"
+            }
+        };
+
+        let data = await invoiceModel.aggregate([
+            matchStage,
+            jointStageWithInvoiceProduct,
+        ])
+
+        res.status(200).json({
+            success: true,
+            message: "single invoice fetched successfully",
+            data: data?.[0],
+        })
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        })
+    }
+};
