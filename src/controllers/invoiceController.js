@@ -294,3 +294,60 @@ exports.readSingleInvoiceSingleUser = async(req,res) => {
         })
     }
 };
+
+// read invoice product list single user
+exports.readInvoiceProductListSingleUser = async(req,res) => {
+    try {
+        let user_id = new ObjectId(req.headers._id);
+        let page_no = Number(req.params.page_no);
+        let per_page = Number(req.params.per_page);
+
+        let skipRow = (page_no - 1) * per_page;
+        let matchStage = {
+            $match : {
+                user_id : user_id,
+            },
+        };
+
+        let sortStage = { createdAt: -1 };
+
+        let joinStageWithProduct = {
+            $lookup: {
+                from: "products",
+                localField: "product_id",
+                foreignField: "_id",
+                as: "product",
+            },
+        };
+
+        //let unwindStage = {$unwind: "$product"};
+
+        let projectionStage = {};
+        let facetStage = {
+            $facet: {
+                totalCount: [{$count: "count"}],
+                products: [
+                    {$sort: sortStage},
+                    {$skip: skipRow},
+                    {$limit: per_page},
+                ]
+            }
+        }
+
+        let products = await invoiceProductModel.aggregate([matchStage,joinStageWithProduct,facetStage])
+
+
+        res.status(200).json({
+            success: true,
+            message: " invoice product fetched successfully",
+            data: products[0],
+        })
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        })
+    }
+};

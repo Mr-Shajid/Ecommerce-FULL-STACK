@@ -70,7 +70,8 @@ router.delete('/delete-cart/:cart_id',authVerificationUser, cartController.delet
 //...........invoice routes for users...........//
 router.post('/create-invoice',authVerificationUser, invoiceController.createInvoice);
 router.get('/read-all-invoice-single-user/:per_page/:page_no',authVerificationUser, invoiceController.readAllInvoiceSingleUser);
-router.get('/read-single-invoice-single-user/:invoice_id',authVerificationUser, invoiceController.readSingleInvoiceSingleUser)
+router.get('/read-single-invoice-single-user/:invoice_id',authVerificationUser, invoiceController.readSingleInvoiceSingleUser);
+router.get('/read-invoice-product-list-single-user/:per_page/:page_no',authVerificationUser, invoiceController.readInvoiceProductListSingleUser);
 
 
 module.exports = router;
