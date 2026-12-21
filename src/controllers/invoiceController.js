@@ -2,8 +2,10 @@ const mongoose = require('mongoose');
 const cartModel = require('../models/cartModel');
 const invoiceProductModel = require('../models/invoiceProductModel');
 const productModel = require('../models/productModel');
+const userModel = require('../models/userModel');
+const invoiceModel = require('../models/invoiceModel');
 const ObjectId = mongoose.Types.ObjectId;
-
+const axios = require('axios');
 
 //create invoice
 exports.createInvoice = async(req,res) => {
@@ -136,11 +138,70 @@ exports.createInvoice = async(req,res) => {
 
         //.............prepare SSL Payment................
 
-            let paymentSetting = {};
+            let paymentSetting = {
+                store_id: process.env.SSLCZ_STORE_ID,
+                store_passwd: process.env.SSLCZ_STORE_PASSWD,
+                currency: process.env.SSLCZ_CURRENCY,
+                success_url: process.env.SSLCZ_SUCCESS_URL,
+                fail_url: process.env.SSLCZ_FAIL_URL,
+                cancel_url: process.env.SSLCZ_CANCEL_URL,
+                ipn_url: process.env.SSLCZ_IPN_URL,
+                init_url: process.env.SSLCZ_INIT_URL,
+            };
 
+            let form = new FormData();
+                //request parameters
+            form.append("store_id",paymentSetting.store_id);
+            form.append("store_passwd",paymentSetting.store_passwd);
+            form.append("total_amount",totalPayable.toString());
+            form.append("currency",paymentSetting.currency);
+            form.append("tran_id",tran_id);
+            form.append("success_url",`${paymentSetting.success_url}/${tran_id}`);
+            form.append("fail_url",`${paymentSetting.fail_url}/${tran_id}`);
+            form.append("cancel_url",`${paymentSetting.cancel_url}/${tran_id}`);
+            form.append("ipn_url",`${paymentSetting.ipn_url}/${tran_id}`);
+
+            //customer information
+            form.append("cus_name", user?.cus_name);
+            form.append("cus_email", cus_email);
+            form.append("cus_add1", user?.cus_add);
+            form.append("cus_add2", user?.cus_add);
+            form.append("cus_city", user?.cus_city);
+            form.append("cus_state", user?.cus_state);
+            form.append("cus_postcode", user?.cus_postcode);
+            form.append("cus_country", user?.cus_country);
+            form.append("cus_phone", user?.cus_phone);
+
+            //shipping information
+            form.append("shipping_method", "YES")
+            form.append("ship_name", user?.ship_name);
+            form.append("ship_add1", user?.ship_add);
+            form.append("ship_add2", user?.ship_add);
+            form.append("ship_city", user?.ship_city);
+            form.append("ship_state", user?.ship_state);
+            form.append("ship_country", user?.ship_country);
+            form.append("ship_postcode", user?.ship_postcode);
+            form.append("ship_phone", user?.ship_phone);
+
+            //product information
+            form.append("product_name", "According Invoice");
+            form.append("product_category", "According Invoice");
+            form.append("product_profile", "According Invoice");
+            form.append("product_amount", Number(totalPayable).toFixed(2));
+
+
+            let SSLRes = await axios.post(paymentSetting.init_url, form);
+            res.status(200).json({
+                success: true,
+                message: "payment updated successfully",
+                data: SSLRes.data,
+            })
 
         } else {
-
+            return res.status(200).json({
+                success: false,
+                message: "cart empty"
+            })
         }
 
 
