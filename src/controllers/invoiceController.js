@@ -7,6 +7,8 @@ const invoiceModel = require('../models/invoiceModel');
 const ObjectId = mongoose.Types.ObjectId;
 const axios = require('axios');
 
+let redirect_url = "/cart-thank-you";
+
 //create invoice
 exports.createInvoice = async(req,res) => {
     try {
@@ -349,5 +351,53 @@ exports.readInvoiceProductListSingleUser = async(req,res) => {
             error: error.toString(),
             message: "something went wrong"
         })
+    }
+};
+
+//payment success
+exports.paymentSuccess = async(req,res) => {
+    try {
+        
+        let trx_id = req.params.trx_id;
+
+        await invoiceModel.updateOne(
+            { tran_id : trx_id },
+            { payment_status: "success" }
+        );
+
+        res.redirect(redirect_url);
+
+     
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        });
+    }
+};
+
+//payment cancel
+exports.paymentCancel = async(req,res) => {
+    try {
+        
+        let trx_id = req.params.trx_id;
+
+        await invoiceModel.updateOne(
+            { tran_id : trx_id },
+            { payment_status: "cancel" }
+        );
+
+        res.redirect(redirect_url);
+
+     
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        });
     }
 };
