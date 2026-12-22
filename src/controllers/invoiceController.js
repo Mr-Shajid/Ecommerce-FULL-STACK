@@ -401,3 +401,27 @@ exports.paymentCancel = async(req,res) => {
         });
     }
 };
+
+//payment fail
+exports.paymentFail = async(req,res) => {
+    try {
+        
+        let trx_id = req.params.trx_id;
+
+        await invoiceModel.updateOne(
+            { tran_id : trx_id },
+            { payment_status: "fail" }
+        );
+
+        res.redirect(redirect_url);
+
+     
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        });
+    }
+};
