@@ -425,3 +425,25 @@ exports.paymentFail = async(req,res) => {
         });
     }
 };
+
+//payment-ipn
+exports.paymentIpn = async(req,res) => {
+    try {
+        
+        let trx_id = req.params.trx_id;
+
+        res.status(200).json({
+            success: true,
+            message: "check email",
+        })
+
+     
+        
+    } catch (error) {
+        res.status(500).json({
+            success: false,
+            error: error.toString(),
+            message: "something went wrong"
+        });
+    }
+};
